@@ -1,0 +1,50 @@
+# SearXNG settings baked into this extension's image (docker/Dockerfile), so
+# every deploy shape runs these.
+#
+# This instance is API-ONLY: the gateway's web search calls it with
+# `format=json`, and it has no browser users. On Docker its front serves it only
+# to the addresses SEARCH_ALLOW holds; on Kubernetes it is a cluster Service.
+# Tuned accordingly:
+# - Enables `format=json` (the default install rejects it).
+# - Disables the bot-detection IP rate-limiter — the gateway is its only
+#   caller, and the limiter would reject its calls 403.
+# - Restricts to a sane default engine set so first-run startup doesn't trip
+#   the upstream Wikidata 403/rate-limit chain.
+
+use_default_settings: true
+
+server:
+  # Signs browser sessions / CSRF only — INERT for this API-only instance (no
+  # browser users, limiter off). Not a deployment secret: one fixed value
+  # serves every install.
+  secret_key: "ssai-searxng-api-only"
+  bind_address: "0.0.0.0"
+  port: 8080
+  # Bot detection is keyed off the limiter; off side-steps its
+  # X-Forwarded-For requirement.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+
+search:
+  # The gateway requests a JSON response.
+  formats:
+    - html
+    - json
+  default_lang: ""
+  safe_search: 0
+
+# Drop engines that need authenticated upstream access on first run (Wikidata
+# SPARQL rate-limits new IPs and SearXNG aborts startup if a listed engine
+# fails to init). The remainder give enough signal for a real round-trip.
+engines:
+  - name: duckduckgo
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: wikidata
+    disabled: true
+  - name: bing
+    disabled: false
+  - name: github
+    disabled: false

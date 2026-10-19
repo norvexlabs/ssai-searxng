@@ -1,0 +1,60 @@
+# How the search extension is packaged, published and installed. `stowage ship`
+# publishes it; its installer (`ssai-searxng-stow`) installs it on Docker or
+# Kubernetes. A gateway uses it through the endpoint it prints.
+apiVersion: stowage/v1
+name: ssai-searxng
+
+stowage:
+  requires: ">=0.3 <1"
+
+version:
+  source: { provider: changelog, file: CHANGELOG.md }
+  scheme: { provider: calver, format: YYYY.M.MICRO, month_guard: utc }
+changelog: { provider: keepachangelog, file: CHANGELOG.md }
+channels:
+  stable: { tag: "v{v}", mutable: false, latest: true }
+
+registry:
+  prefix: ghcr.io/norvexlabs
+  pull: { provider: none }                # public packages
+  push: { provider: token, user: norvexlabs, token_env: STOWAGE_PUSH_TOKEN }
+
+signing:
+  provider: cosign-key
+  key: env://STREAMSCOPE_SIGNING_KEY
+  public_keys: [keys/release-2026.pub]
+
+images:
+  searxng: { context: docker, dockerfile: docker/Dockerfile }
+
+stack:
+  compose: deploy/compose.yaml
+
+front:
+  tls_modes: [acme, dns-cloudflare, byo, internal, none]
+  routes:
+    # SearXNG's JSON API, served only to the gateways SEARCH_ALLOW holds.
+    - name: search
+      domain_input: SEARCH_DOMAIN
+      upstream: searxng:8080
+      allow_input: SEARCH_ALLOW
+  portal: search
+  loopback_ports: { search: 8080 }
+
+# The route a gateway is given as its search endpoint.
+endpoint: search
+
+health:
+  provider: http-status
+  service: searxng
+  port: 8080
+  path: /healthz
+  expect: 200
+
+inputs:
+  - { key: SEARCH_ALLOW, prompt: "Addresses allowed to search (the gateways' CIDRs; empty refuses everyone)", optional: true, shapes: [docker] }
+
+shapes:
+  docker: {}
+  kubernetes:
+    chart: deploy/chart
