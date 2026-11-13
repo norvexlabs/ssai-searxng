@@ -16,7 +16,14 @@ front serves the API only to the addresses `SEARCH_ALLOW` holds — the gateways
 ## Develop
 
 `docker/settings.yml` is baked into the image (JSON format on, the bot limiter off, a small engine
-set). `stowage -C . lint`, then `stowage ship --channel dev`.
+set). `release/ship.sh --dry-run` lints and plans; `release/ship.sh` ships the commit to the stable
+channel and verifies it, with the publisher's credentials streamscopeai ships with (the script
+names each).
 
 Commits are made as the identity in `.githooks/identity`, which the hooks hold:
 `git config core.hooksPath .githooks`, then set `user.name` and `user.email` from that file.
+The hooks refuse a commit, a message or a push that holds a word of
+Streamscope AI's private-terms lists (`~/streamscopeai/release/private-terms.txt`, and
+`~/.config/streamscope/private-terms.txt`; outside this tree), and
+a push that is not made as the org's GitHub App: `.git/config`'s credential helper
+(`~/streamscopeai/release/github-app-token.sh`) gives it.
