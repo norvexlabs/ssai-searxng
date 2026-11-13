@@ -1,0 +1,9 @@
+# Findings the release gate accepts for a while: the finding's id, the artifact it is in (an image
+# key, installer, os), the package, why, and the last day it holds. Each waits on an upstream
+# rebuild: when the rebuilt image is pinned, its entry goes.
+
+- id: CVE-2026-115557
+  artifact: searxng
+  package: python
+  reason: "CPython 3.14.8 in the upstream SearXNG image (Void Linux, no package manager) lacks the ssl module's denylist of the compromised eMudhra certificates, fixed in 3.14.10; upstream's latest image (2026.11.13) still carries 3.14.8. Only SearXNG's outgoing calls to search engines verify certificates through it"
+  expires: 2026-12-15
