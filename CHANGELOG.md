@@ -15,6 +15,10 @@ This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
   named for itself; the searxng container is given `STOWAGE_SHAPE`.
 
 ### Security
+- CPython 3.14.10 (was 3.14.8 in upstream's image), Void's current build, in place of upstream's
+  interpreter: adds the ssl module's denylist of the compromised eMudhra certificates
+  (CVE-2026-115557) and the other 3.14.9 and 3.14.10 fixes. SearXNG and its dependencies are
+  upstream's, unchanged.
 - Installs trust a second release key, the P-384 `keys/release-2027-p384.pub`, beside
   `release-2026`, which still signs this release: the overlap before a later release is signed by
   the new key.
