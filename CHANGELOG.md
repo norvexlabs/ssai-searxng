@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [Unreleased]
+
+### Changed
+- Built with Stowage 0.58.0 (was 0.37.0): the installer and its front move with it. The installer
+  image holds one `ssai-searxng-stow` per platform: an install still runs on a linux/amd64 host,
+  while an arm64 or Mac machine runs `k8s`, `describe` and `script` with its own. The front also
+  offers the P-384 key exchange; a new install in the `internal` TLS mode gets a P-384 local CA
+  named for itself; the searxng container is given `STOWAGE_SHAPE`.
+
 ## [2026.11.1]
 
 ### Changed
