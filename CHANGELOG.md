@@ -12,6 +12,11 @@ This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
   offers the P-384 key exchange; a new install in the `internal` TLS mode gets a P-384 local CA
   named for itself; the searxng container is given `STOWAGE_SHAPE`.
 
+### Security
+- Installs trust a second release key, the P-384 `keys/release-2027-p384.pub`, beside
+  `release-2026`, which still signs this release: the overlap before a later release is signed by
+  the new key.
+
 ## [2026.11.1]
 
 ### Changed

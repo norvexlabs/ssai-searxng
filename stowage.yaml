@@ -5,7 +5,7 @@ apiVersion: stowage/v1
 name: ssai-searxng
 
 stowage:
-  requires: ">=0.37 <1"
+  requires: ">=0.56 <1"                   # P-384 release keys; exact runtime pinned in stowage.lock
 
 version:
   source: { provider: changelog, file: CHANGELOG.md }
@@ -25,7 +25,10 @@ registry:
 signing:
   provider: cosign-key
   key: env://STREAMSCOPE_SIGNING_KEY
-  public_keys: [keys/release-2026.pub]
+  # The overlap of a move to the P-384 key (Stowage's publisher docs, "Signing keys"): releases
+  # are still signed by release-2026, and installs trust both from this release on, as
+  # streamscopeai's do; a later release is then signed by release-2027-p384.
+  public_keys: [keys/release-2026.pub, keys/release-2027-p384.pub]
 
 # The gate a release passes before a channel points at it: a fixable high or
 # critical finding in an image refuses the ship.

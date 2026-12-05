@@ -21,7 +21,9 @@ an arm64 or Mac machine runs `k8s install` (and `describe`) with its own.
 `docker/settings.yml` is baked into the image (JSON format on, the bot limiter off, a small engine
 set). `release/ship.sh --dry-run` lints and plans; `release/ship.sh` ships the commit to the stable
 channel and verifies it, with the publisher's credentials streamscopeai ships with (the script
-names each). It runs the Stowage `stowage.lock` pins (move it with `stowage lock --update`).
+names each). It runs the Stowage `stowage.lock` pins (move it with `stowage lock --update`). Releases
+are signed with the `release-2026` key; installs also trust `keys/release-2027-p384.pub`, the key
+a later release moves to (Stowage's publisher docs, "Signing keys").
 
 Commits are made as the identity in `.githooks/identity`, which the hooks hold:
 `git config core.hooksPath .githooks`, then set `user.name` and `user.email` from that file.
