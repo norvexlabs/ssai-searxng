@@ -6,6 +6,8 @@ This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 ## [Unreleased]
 
 ### Changed
+- SearXNG 2026.12.4 (was 2026.11.13), with its engines' latest fixes: DuckDuckGo, Startpage,
+  Google, Brave and Mwmbl.
 - Built with Stowage 0.58.0 (was 0.37.0): the installer and its front move with it. The installer
   image holds one `ssai-searxng-stow` per platform: an install still runs on a linux/amd64 host,
   while an arm64 or Mac machine runs `k8s`, `describe` and `script` with its own. The front also
