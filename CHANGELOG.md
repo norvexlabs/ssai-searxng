@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
-## [Unreleased]
+## [2026.12.1]
 
 ### Changed
 - SearXNG 2026.12.4 (was 2026.11.13), with its engines' latest fixes: DuckDuckGo, Startpage,
