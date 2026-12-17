@@ -40,5 +40,9 @@ RUN set -eu; \
     python3 -c 'import ssl, hashlib, sqlite3, ctypes, lzma, bz2, zlib, _decimal, _json, pyexpat, readline, uuid'; \
     /usr/local/searxng/.venv/bin/python -c 'import _cffi_backend, curl_cffi, granian, lxml.etree, markupsafe, msgspec, pydantic_core, setproctitle, yaml'
 
-COPY settings.yml /etc/searxng/settings.yml
-ENV SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml
+# The settings live outside /etc/searxng, which upstream declares a VOLUME: Docker
+# fills an anonymous volume from the image once, and a recreated container keeps
+# it, so a file there would stay the first install's across every upgrade. The
+# entrypoint's own settings.yml in that volume is never read.
+COPY settings.yml /usr/local/searxng/ssai-settings.yml
+ENV SEARXNG_SETTINGS_PATH=/usr/local/searxng/ssai-settings.yml

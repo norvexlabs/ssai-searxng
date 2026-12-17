@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.6]
+
+### Fixed
+- An upgraded install now runs its release's settings. Before, it kept the settings of its first
+  install, so the Wikipedia fix of 2026.12.4 reached new installs only: on an upgraded one, the
+  Wikipedia, Wikidata and OpenStreetMap engines were still missing.
+
 ## [2026.12.5]
 
 ### Changed
