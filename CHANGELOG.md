@@ -3,6 +3,19 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.4]
+
+### Changed
+- SearXNG 2026.12.16 (was 2026.12.4), with its engines' latest fixes.
+- Built with Stowage 0.73.0 (was 0.64.0). `ssai-searxng.sh` refuses to run when a newer release
+  exists, and prints the command that fetches the current installer. `audit` lists each
+  artifact's advisories in a table. The front carries BusyBox 1.37.0-r34 (CVE-2026-38753,
+  CVE-2026-38754).
+
+### Fixed
+- Wikipedia results are back. SearXNG registers its Wikipedia engine only when the instance names
+  a contact, which the image now does.
+
 ## [2026.12.3]
 
 ### Changed

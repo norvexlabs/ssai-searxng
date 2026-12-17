@@ -5,5 +5,5 @@
 - id: CVE-2026-119170
   artifact: searxng
   package: python
-  reason: "A regression in CPython 3.14.10 only (fixed in 3.14.11, not yet released) in how hashlib enforces FIPS algorithms, reachable only with OpenSSL in FIPS mode; this image runs OpenSSL outside FIPS mode (_hashlib.get_fips_mode() is 0). 3.14.10 replaces upstream's 3.14.8, whose CVE-2026-115557 (the eMudhra certificate denylist) did apply. Goes when Void ships python3 3.14.11 and PYTHON3_PKG moves to it"
-  expires: 2027-01-15
+  reason: "A regression in CPython 3.14.10 only (fixed in 3.14.11, released upstream; Void still ships python3 3.14.10_1, checked 2026-12-17) in how hashlib enforces FIPS algorithms, reachable only with OpenSSL in FIPS mode; this image runs OpenSSL outside FIPS mode (_hashlib.get_fips_mode() is 0). 3.14.10 replaces upstream's 3.14.8, whose CVE-2026-115557 (the eMudhra certificate denylist) did apply. Goes when Void ships python3 3.14.11 and PYTHON3_PKG moves to it"
+  expires: 2027-02-15

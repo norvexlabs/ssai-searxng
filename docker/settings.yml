@@ -13,6 +13,12 @@
 
 use_default_settings: true
 
+general:
+  # Wikipedia's API asks every client for a contact; without one SearXNG does
+  # not register the wikipedia engine at all. The project's public repository,
+  # the same for every install.
+  contact_url: "https://github.com/norvexlabs/ssai-searxng"
+
 server:
   # Signs browser sessions / CSRF only — INERT for this API-only instance (no
   # browser users, limiter off). Not a deployment secret: one fixed value

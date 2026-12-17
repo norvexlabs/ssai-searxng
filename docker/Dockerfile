@@ -25,7 +25,7 @@ RUN set -eu; \
  for f in open("/tmp/files").read().split() if os.path.lexists(f) and not os.path.isdir(f) or os.path.islink(f)]'; \
     /usr/bin/python3 -c 'import sys; v = sys.version_info; assert v[:2] == (3, 14), v'
 
-FROM searxng/searxng:2026.12.4-e734a72f5@sha256:a20a461d9fc6b6ac3715291d8aa2b180ba0ce479a0663cbe068a5ee95e77f7b9
+FROM searxng/searxng:2026.12.16-8394d4f5b@sha256:dd79ab04f65f3a68b5fcf5530b6fb51958b2e1e965c9e771318571e600fcd5f2
 
 # Drop upstream's standard library first, so no module of the older release is
 # left beside the new one. The system site-packages holds only its README.
