@@ -8,38 +8,3 @@
   reason: "A regression in CPython 3.14.10 only (fixed in 3.14.11, released upstream; Void still ships python3 3.14.10_1, checked 2026-12-17) in how hashlib enforces FIPS algorithms, reachable only with OpenSSL in FIPS mode; this image runs OpenSSL outside FIPS mode (_hashlib.get_fips_mode() is 0). 3.14.10 replaces upstream's 3.14.8, whose CVE-2026-115557 (the eMudhra certificate denylist) did apply. Goes when Void ships python3 3.14.11 and PYTHON3_PKG moves to it"
   expires: 2027-02-15
 
-- id: CVE-2026-124747
-  artifact: front
-  package: busybox
-  reason: "a heap overflow in BusyBox wget, resuming an FTP download from a server that lies about the file's size. Nothing in the front container runs wget: it runs Caddy alone. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31
-
-- id: CVE-2026-124747
-  artifact: front
-  package: busybox-binsh
-  reason: "a heap overflow in BusyBox wget, resuming an FTP download from a server that lies about the file's size. Nothing in the front container runs wget: it runs Caddy alone. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31
-
-- id: CVE-2026-124747
-  artifact: front
-  package: ssl_client
-  reason: "a heap overflow in BusyBox wget, resuming an FTP download from a server that lies about the file's size. Nothing in the front container runs wget: it runs Caddy alone. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31
-
-- id: CVE-2026-38755
-  artifact: front
-  package: busybox
-  reason: "a heap overflow in BusyBox ash's command evaluation, reached by crafted shell input. The front container runs Caddy, which starts no shell; a shell there runs only fixed text of the release and its installer, never text a client sends. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31
-
-- id: CVE-2026-38755
-  artifact: front
-  package: busybox-binsh
-  reason: "a heap overflow in BusyBox ash's command evaluation, reached by crafted shell input. The front container runs Caddy, which starts no shell; a shell there runs only fixed text of the release and its installer, never text a client sends. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31
-
-- id: CVE-2026-38755
-  artifact: front
-  package: ssl_client
-  reason: "a heap overflow in BusyBox ash's command evaluation, reached by crafted shell input. The front container runs Caddy, which starts no shell; a shell there runs only fixed text of the release and its installer, never text a client sends. 1.37.0-r35 drops the match; the front is an image Stowage builds, and Stowage 0.73.1's recipe takes r34, so a release keeps it until a Stowage whose recipe takes r35 (checked 2026-12-18). Move to that Stowage and remove this entry"
-  expires: 2027-01-31

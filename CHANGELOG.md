@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.8]
+
+### Changed
+- Built with Stowage 0.74.0 (was 0.73.1).
+
+### Security
+- The HTTPS front carries BusyBox 1.37.0-r35, which fixes CVE-2026-124747 and CVE-2026-38755. They are no
+  longer accepted findings: `audit` shows none.
+
 ## [2026.12.7]
 
 ### Security
