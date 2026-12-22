@@ -3,6 +3,15 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.9]
+
+### Changed
+- Built with Stowage 0.75.0 (was 0.74.0).
+
+### Fixed
+- The installed `ssai-searxng-stow` works on its own install wherever you run it from. Before, running the installer
+  again inside the install directory made a second install inside it.
+
 ## [2026.12.8]
 
 ### Changed
