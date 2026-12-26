@@ -8,6 +8,9 @@ services:
   searxng:
     image: ${STOWAGE_IMAGE_SEARXNG}
     restart: unless-stopped
+    # The image's own user, which owns /etc/searxng and /var/cache/searxng: root with every capability
+    # dropped cannot write there, and the entrypoint writes a settings.yml in a new volume.
+    user: "977:977"
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]

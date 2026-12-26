@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.13]
+
+### Fixed
+- A new install starts: SearXNG runs as its own user (977), which may write its settings directory. It ran as
+  root without root's rights, and only an install made before 2026.12.6 started.
+
 ## [2026.12.12]
 
 ### Changed
