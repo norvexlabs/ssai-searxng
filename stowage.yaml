@@ -23,10 +23,10 @@ registry:
   delete: { provider: github }
 
 signing:
-  provider: cosign-key
-  keys: [env://STREAMSCOPE_SIGNING_KEY]
-  # Signed with the org's P-384 release key alone; installs trust it alone.
-  public_keys: [keys/release-2027-p384.pub]
+  - provider: cosign-key
+    keys: [env://STREAMSCOPE_SIGNING_KEY]
+    # Signed with the org's P-384 release key alone; installs trust it alone.
+    public_keys: [keys/release-2027-p384.pub]
 
 # The gate a release passes before a channel points at it: a fixable high or
 # critical finding in an image refuses the ship.

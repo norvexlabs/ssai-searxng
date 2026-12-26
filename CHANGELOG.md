@@ -3,6 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.10]
+
+### Changed
+- Built with Stowage 0.76.0 (was 0.75.0).
+
 ## [2026.12.9]
 
 ### Changed
