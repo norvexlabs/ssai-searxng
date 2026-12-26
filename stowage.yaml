@@ -5,7 +5,7 @@ apiVersion: stowage/v1
 name: ssai-searxng
 
 stowage:
-  requires: ">=0.64 <1"                   # exact runtime pinned in stowage.lock
+  requires: ">=0.76 <1"                   # exact runtime pinned in stowage.lock
 
 version:
   source: { provider: changelog, file: CHANGELOG.md }
@@ -23,9 +23,16 @@ registry:
   delete: { provider: github }
 
 signing:
+  - provider: cosign-keyless
+    issuer: https://token.actions.githubusercontent.com
+    repository: norvexlabs/ssai-searxng
+    repository_id: 1457165318
+    owner_id: 344650273
+    workflow: release.yml
+    tag: "v{v}"
+  # Until no install runs a release before 2026.12.11, each release is signed by this key too.
   - provider: cosign-key
     keys: [env://STREAMSCOPE_SIGNING_KEY]
-    # Signed with the org's P-384 release key alone; installs trust it alone.
     public_keys: [keys/release-2027-p384.pub]
 
 # The gate a release passes before a channel points at it: a fixable high or
