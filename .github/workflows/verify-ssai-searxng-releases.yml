@@ -1,8 +1,8 @@
-# Written by `stowage workflow` for stowage.yaml:
+# Written by `stowage workflow --since 2026-12-27` for stowage.yaml:
 # change that file and run it again, never this one.
 #
 # Verifies every release of ssai-searxng still published, each week: complete, digest-exact, and signed by
-# the release workflow. GitHub stops a schedule after 60 days without activity in a public
+# the release workflow (those published before 2026-12-27 are listed, not verified). GitHub stops a schedule after 60 days without activity in a public
 # repository, and says so by mail.
 name: verify ssai-searxng's releases
 on:
@@ -34,7 +34,8 @@ jobs:
       - name: verify each release
         run: |
           stowage -C "." releases --json > "$RUNNER_TEMP/releases.json"
-          jq -r '.[].manifest | select(.yanked == null) | [.project_version, .channel, .revision] | @tsv' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/list"
+          jq -r '.[].manifest | select(.date < "2026-12-27") | "::notice::\(.project_version) on \(.channel), revision \(.revision): published before 2026-12-27, not verified"' "$RUNNER_TEMP/releases.json"
+          jq -r '.[].manifest | select(.yanked == null and .date >= "2026-12-27") | [.project_version, .channel, .revision] | @tsv' "$RUNNER_TEMP/releases.json" > "$RUNNER_TEMP/list"
           failed=0
           while IFS=$'\t' read -r version channel revision; do
             echo "::group::$version on $channel, revision $revision"

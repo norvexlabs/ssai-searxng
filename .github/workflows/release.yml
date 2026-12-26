@@ -1,11 +1,11 @@
-# The release workflow while releases are signed twice: by this workflow's identity and by the key
-# keys/release-2027-p384.pub, for the installs that trust that key alone. It is what `stowage
-# workflow` writes for a project signed by its workflow alone, with the key given to the two jobs that
-# sign, publish and yank, from the environment `release`. They run none of the project's code.
-# Once the key is dropped from stowage.yaml, `stowage workflow` writes this file again.
+# Written by `stowage workflow --since 2026-12-27` for stowage.yaml:
+# change that file and run it again, never this one.
 #
-# A pushed release tag builds ssai-searxng, signs it and publishes it on the channel stable.
-# Started by hand on a release's tag, it publishes that release again or yanks it.
+# A pushed release tag builds ssai-searxng, signs it with this workflow's identity and publishes it on the
+# channel stable. The jobs that build run the project's code with a token that only reads; the
+# jobs that write and sign run none of it, and take a part only for the digest its job gave as an
+# output. Started by hand on a release's tag, it publishes that release again, promotes it to
+# another channel or yanks it.
 name: release ssai-searxng
 run-name: ${{ inputs.action || 'release' }} ${{ github.ref_name }}
 on:
@@ -16,12 +16,15 @@ on:
       action:
         description: What to do with the release of the tag chosen above
         type: choice
-        options: [release, yank]
+        options: [release, promote, yank]
         default: release
       channel:
-        description: The channel to release on or yank from
+        description: The channel to release on, promote from or yank from
         type: string
         default: stable
+      to:
+        description: "promote: the channel to publish it on too"
+        type: string
       version:
         description: "yank: the release's version"
         type: string
@@ -33,7 +36,7 @@ on:
         description: "yank: why, shown to operators"
         type: string
 permissions: {}
-# One release runs at a time, whole: one published meanwhile would change what the jobs of
+# One release or promotion runs at a time, whole: one published meanwhile would change what the jobs of
 # another find in the registry. A yank waits for no build, only for one that is writing: a release it
 # overtakes may then stop before it publishes, and every job of it is run again.
 concurrency:
@@ -106,7 +109,7 @@ jobs:
 
   image-searxng:
     needs: [release]
-    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' }}
+    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' && inputs.action != 'promote' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -152,7 +155,7 @@ jobs:
 
   image-front:
     needs: [release]
-    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' }}
+    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' && inputs.action != 'promote' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -198,7 +201,7 @@ jobs:
 
   image-audit:
     needs: [release]
-    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' }}
+    if: ${{ !cancelled() && !failure() && needs.release.result == 'success' && inputs.action != 'promote' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     permissions:
@@ -242,7 +245,7 @@ jobs:
           retention-days: 3
           overwrite: true
 
-  # Reads what was built: the SBOMs, and what govulncheck says of the Go programs.
+  # Reads what was built, or what is promoted: the SBOMs, and what govulncheck says of the Go programs.
   inspect:
     needs: [release, image-searxng, image-front, image-audit]
     if: ${{ !cancelled() && !failure() && needs.release.result == 'success' }}
@@ -324,9 +327,8 @@ jobs:
   # or not the one its job named, stops it before anything is written.
   publish:
     needs: [release, image-searxng, image-front, image-audit, inspect, approve]
-    if: ${{ !cancelled() && !failure() && needs.inspect.result == 'success' && needs.approve.result == 'success' }}
+    if: ${{ !cancelled() && !failure() && inputs.action != 'promote' && needs.inspect.result == 'success' && needs.approve.result == 'success' }}
     runs-on: ubuntu-24.04
-    environment: release  # holds the signing key
     timeout-minutes: 350
     # One run writes at a time, the others wait their turn: by default GitHub keeps one waiting and
     # cancels any other.
@@ -355,11 +357,6 @@ jobs:
           echo "adb7af063d50a2dc7426edaa77426094866b8c4268b6a5a7018da897f7adf6e8  $RUNNER_TEMP/bin/stowage" | sha256sum --check --strict
           chmod 0755 "$RUNNER_TEMP/bin/stowage"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: cosign 3.1.5
-        run: |
-          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/bin/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.5/cosign-linux-amd64
-          echo "912502def4baf810eaf36b210a4f51e1da214f9f6d664e2a9a2154cfc67ee0d6  $RUNNER_TEMP/bin/cosign" | sha256sum --check --strict
-          chmod 0755 "$RUNNER_TEMP/bin/cosign"
       # Every part, at once: the disks' are GBs each. Each by the id its job gave; none for a job that made none.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -378,8 +375,6 @@ jobs:
           IMAGE_AUDIT: ${{ needs.image-audit.outputs.part }}
           INSPECT: ${{ needs.inspect.outputs.part }}
           STOWAGE_PUSH_TOKEN: ${{ github.token }}
-          STREAMSCOPE_SIGNING_KEY: ${{ secrets.STREAMSCOPE_SIGNING_KEY }}
-          COSIGN_PASSWORD: ""
         run: |
           code=0
           stowage -C "." ship --json --parts "$RUNNER_TEMP/got" --expect "release=$RELEASE" --expect "image/searxng=$IMAGE_SEARXNG" --expect "image/front=$IMAGE_FRONT" --expect "image/audit=$IMAGE_AUDIT" --expect "inspect=$INSPECT" > "$RUNNER_TEMP/release.json" || code=$?
@@ -426,12 +421,72 @@ jobs:
           STOWAGE_PUSH_TOKEN: ${{ github.token }}
         run: stowage -C "." verify "$VERSION" --channel "$CHANNEL" --revision "$REVISION"
 
+  # Publishes the tag's release on another channel, building nothing.
+  promote:
+    needs: [release, inspect, approve]
+    if: ${{ !cancelled() && !failure() && inputs.action == 'promote' && needs.inspect.result == 'success' && needs.approve.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    concurrency:
+      group: stowage-publish-ssai-searxng
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: stowage 0.76.1
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/bin/stowage" https://github.com/norvexlabs/stowage/releases/download/v0.76.1/stowage-linux-amd64
+          echo "adb7af063d50a2dc7426edaa77426094866b8c4268b6a5a7018da897f7adf6e8  $RUNNER_TEMP/bin/stowage" | sha256sum --check --strict
+          chmod 0755 "$RUNNER_TEMP/bin/stowage"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - if: ${{ needs.release.outputs.part != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: part-release
+          path: ${{ runner.temp }}/got/release
+      - if: ${{ needs.inspect.outputs.part != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: part-inspect
+          path: ${{ runner.temp }}/got/inspect
+      - id: ship
+        env:
+          RELEASE: ${{ needs.release.outputs.part }}
+          INSPECT: ${{ needs.inspect.outputs.part }}
+          TO: ${{ inputs.to }}
+          STOWAGE_PUSH_TOKEN: ${{ github.token }}
+        run: |
+          code=0
+          stowage -C "." promote --json --to "$TO" --parts "$RUNNER_TEMP/got" --expect "release=$RELEASE" --expect "inspect=$INSPECT" > "$RUNNER_TEMP/release.json" || code=$?
+          # 3: published, and something older could not be deleted: said, and nothing after it skipped.
+          if [ "$code" = 3 ] && [ -s "$RUNNER_TEMP/release.json" ]; then
+            echo "::warning::the release is published, and its cleanup is not done: see the log"
+          elif [ "$code" != 0 ]; then
+            exit "$code"
+          fi
+          jq -r '.manifest | "channel=\(.channel)\nversion=\(.project_version)\nrevision=\(.revision)"' "$RUNNER_TEMP/release.json" >> "$GITHUB_OUTPUT"
+          jq -r '.artifacts[] | capture("^(?<name>[^@]+)@sha256:(?<sum>[0-9a-f]{64})$") | "\(.sum)  \(.name)"' "$RUNNER_TEMP/release.json" > "$RUNNER_TEMP/subjects"
+      # GitHub's provenance, beside Stowage's signatures: no install reads it. It needs a public
+      # repository, or GitHub Enterprise.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects
+
   # Marks a release so that no install upgrades to it. Refused on any tag but its own.
   yank:
     needs: [tag, approve]
     if: ${{ !cancelled() && !failure() && inputs.action == 'yank' && needs.approve.result == 'success' }}
     runs-on: ubuntu-24.04
-    environment: release  # holds the signing key
     timeout-minutes: 30
     concurrency:
       group: stowage-publish-ssai-searxng
@@ -453,17 +508,10 @@ jobs:
           echo "adb7af063d50a2dc7426edaa77426094866b8c4268b6a5a7018da897f7adf6e8  $RUNNER_TEMP/bin/stowage" | sha256sum --check --strict
           chmod 0755 "$RUNNER_TEMP/bin/stowage"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: cosign 3.1.5
-        run: |
-          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/bin/cosign" https://github.com/sigstore/cosign/releases/download/v3.1.5/cosign-linux-amd64
-          echo "912502def4baf810eaf36b210a4f51e1da214f9f6d664e2a9a2154cfc67ee0d6  $RUNNER_TEMP/bin/cosign" | sha256sum --check --strict
-          chmod 0755 "$RUNNER_TEMP/bin/cosign"
       - env:
           CHANNEL: ${{ inputs.channel }}
           VERSION: ${{ inputs.version }}
           REVISION: ${{ inputs.revision }}
           REASON: ${{ inputs.reason }}
           STOWAGE_PUSH_TOKEN: ${{ github.token }}
-          STREAMSCOPE_SIGNING_KEY: ${{ secrets.STREAMSCOPE_SIGNING_KEY }}
-          COSIGN_PASSWORD: ""
         run: stowage -C "." yank "$VERSION" --channel "$CHANNEL" --revision "$REVISION" --reason "$REASON"

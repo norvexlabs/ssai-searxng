@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This project uses [Calendar Versioning](https://calver.org/) (`YYYY.M.MICRO`).
 
+## [2026.12.12]
+
+### Changed
+- Releases are signed by this repository's GitHub workflow alone, with no key kept anywhere. An install of
+  2026.12.10 or earlier upgrades to 2026.12.11 first (`upgrade --version 2026.12.11`), then to this release.
+
 ## [2026.12.11]
 
 ### Changed

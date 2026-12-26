@@ -19,11 +19,12 @@ an arm64 or Mac machine runs `k8s install` (and `describe`) with its own.
 ## Develop
 
 `docker/settings.yml` is baked into the image (JSON format on, the bot limiter off, a small engine
-set). `release/ship.sh --dry-run` lints and plans. A release is published by
+set). `stowage lint` and `stowage plan` check a change. A release is published by
 `.github/workflows/release.yml` when its tag, `v<version>`, is pushed on a commit of `main`: it builds,
 signs and publishes on the stable channel, then verifies. It runs the Stowage `stowage.lock` pins (move
-it with `stowage lock --update`). Releases are signed by that workflow's identity and, until installs of
-earlier releases have upgraded, by the P-384 key `keys/release-2027-p384.pub`.
+it with `stowage lock --update`). Releases are signed by that workflow's identity alone, with no key.
+2026.12.11 is signed by it and by the P-384 key `keys/release-2027-p384.pub`, the key of every release
+before: never yank it, an earlier install goes through it.
 
 Commits are made as the identity in `.githooks/identity`, which the hooks hold:
 `git config core.hooksPath .githooks`, then set `user.name` and `user.email` from that file.

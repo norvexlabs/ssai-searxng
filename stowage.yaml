@@ -30,10 +30,6 @@ signing:
     owner_id: 344650273
     workflow: release.yml
     tag: "v{v}"
-  # Until no install runs a release before 2026.12.11, each release is signed by this key too.
-  - provider: cosign-key
-    keys: [env://STREAMSCOPE_SIGNING_KEY]
-    public_keys: [keys/release-2027-p384.pub]
 
 # The gate a release passes before a channel points at it: a fixable high or
 # critical finding in an image refuses the ship.
